@@ -5,6 +5,7 @@ export interface Message {
   _id: string; conversation: string; sender: string; type: MessageType;
   text?: string; mediaUrl?: string; duration?: number; waveform?: number[];
   status: 'sent' | 'delivered' | 'read'; createdAt: string; readAt?: string;
+    reactions?: Reaction[];
 }
 export interface Conversation {
   _id: string; participants: User[]; lastMessage?: Message; lastMessageAt: string;
