@@ -109,3 +109,20 @@ button:disabled { opacity: .5; cursor: default; }
   .bubble-row { max-width: 85%; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+/* message reactions */
+.bubble-line { position: relative; display: flex; align-items: center; gap: 6px; max-width: 100%; }
+.mine .bubble-line { flex-direction: row-reverse; }
+.react-btn { width: 26px; height: 26px; border-radius: 50%; color: var(--muted); font-size: 16px; opacity: 0; transition: opacity .15s; flex: none; }
+.react-btn:hover { background: var(--surface); }
+.bubble-row:hover .react-btn, .react-btn:focus-visible, .react-btn[aria-expanded='true'] { opacity: 1; }
+@media (hover: none) { .react-btn { opacity: .7; } }
+.picker { position: absolute; bottom: calc(100% + 4px); left: 0; z-index: 5; display: flex; gap: 2px; padding: 4px 6px; background: var(--bg); border: 1px solid var(--border); border-radius: 24px; box-shadow: 0 4px 16px #0003; }
+.mine .picker { left: auto; right: 0; }
+.picker button { width: 34px; height: 34px; border-radius: 50%; font-size: 20px; transition: transform .1s; }
+.picker button:hover { transform: scale(1.25); }
+.picker button.sel { background: var(--surface); outline: 1px solid var(--accent); }
+.chips { display: flex; gap: 4px; margin: -6px 8px 0; position: relative; z-index: 1; }
+.chip { display: inline-flex; align-items: center; gap: 3px; padding: 1px 7px; font-size: 13px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; }
+.chip span { font-size: 11px; color: var(--muted); }
+.chip.mine { border-color: var(--accent); }
