@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { Conversation, Message, MessageType, User } from '../models';
+import { Conversation, Message, MessageType, Reaction, User } from '../models';
 import { compressImage } from '../utils/image-compress';
 import { AuthService } from './auth.service';
 import { SocketService } from './socket.service';
@@ -74,6 +74,13 @@ export class ChatService {
         return { ...all, [e.conversationId]: list.map((m) => (m.sender === this.meId() ? { ...m, status: 'read', readAt: e.readAt } : m)) };
       });
     });
+        s.on('message:reaction', (e: { messageId: string; conversationId: string; reactions: Reaction[] }) =>
+      this.messagesByConv.update((all) => {
+        const list = all[e.conversationId];
+        if (!list) return all;
+        return { ...all, [e.conversationId]: list.map((m) => (m._id === e.messageId ? { ...m, reactions: e.reactions } : m)) };
+      })
+    );
     s.on('typing', (e: { conversationId: string; isTyping: boolean }) =>
       this.typingByConv.update((t) => ({ ...t, [e.conversationId]: e.isTyping }))
     );
@@ -180,6 +187,13 @@ export class ChatService {
     this.error.set(null);
     try { await fn(); }
     catch (e: any) { this.error.set(e?.error?.message ?? e?.message ?? 'Something went wrong'); }    finally { this.sending.set(false); }
+  }
+
+    // ---- reactions ----
+  /** Same emoji again removes your reaction; a different emoji replaces it (handled on the server) */
+  react(message: Message, emoji: string) {
+    this.socketSvc.socket.emit('message:react', { messageId: message._id, emoji },
+      (res: { ok: boolean; error?: string }) => { if (!res?.ok) this.error.set(res?.error ?? 'Could not react'); });
   }
 
   // ---- typing indicator ----
