@@ -179,8 +179,7 @@ export class ChatService {
     this.sending.set(true);
     this.error.set(null);
     try { await fn(); }
-    catch (e) { this.error.set(e instanceof Error ? e.message : 'Something went wrong'); }
-    finally { this.sending.set(false); }
+    catch (e: any) { this.error.set(e?.error?.message ?? e?.message ?? 'Something went wrong'); }    finally { this.sending.set(false); }
   }
 
   // ---- typing indicator ----
